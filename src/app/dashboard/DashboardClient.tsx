@@ -303,6 +303,34 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifLoading, setNotifLoading] = useState(false);
+
+  const fetchNotifications = async () => {
+    setNotifLoading(true);
+    try {
+      const res = await fetch(`/api/notifications?userId=${encodeURIComponent(user.email || 'global')}`);
+      const json = await res.json();
+      if (json.notifications) setNotifications(json.notifications);
+    } catch {
+      // silently fail — keep existing list
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
+  const markAsRead = async (id: string) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    await fetch('/api/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    }).catch(() => {});
+  };
+
+  const markAllRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  };
 
   // Core Entity States
   const [jobs, setJobs] = useState(INITIAL_JOBS);
@@ -310,11 +338,61 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   const [companies, setCompanies] = useState(INITIAL_COMPANIES);
   const [interviews, setInterviews] = useState(INITIAL_INTERVIEWS);
   const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS);
+
+  const [employersList, setEmployersList] = useState([
+    {
+      id: 'emp-1',
+      name: 'Sarah Jenkins',
+      company: 'TechCorp Solutions',
+      email: 'sarah@techcorp.solutions',
+      designation: 'Director of Talent',
+      joinedDate: '2026-06-01',
+      status: 'Active'
+    },
+    {
+      id: 'emp-2',
+      name: 'Michael Chang',
+      company: 'InnovateLabs',
+      email: 'm.chang@innovatelabs.local',
+      designation: 'Engineering Recruiter',
+      joinedDate: '2026-06-15',
+      status: 'Active'
+    }
+  ]);
+
+  const [candidatesList, setCandidatesList] = useState([
+    {
+      id: 'cand-1',
+      name: 'John Doe',
+      email: 'candidate@jobportal.local',
+      phone: '987-654-3210',
+      skills: 'React, Next.js, TypeScript, TailwindCSS',
+      status: 'Active'
+    },
+    {
+      id: 'cand-2',
+      name: 'Jane Smith',
+      email: 'janesmith@gmail.com',
+      phone: '901-234-5678',
+      skills: 'Python, Django, AWS, PostgreSQL',
+      status: 'Active'
+    }
+  ]);
   const [categories, setCategories] = useState(INITIAL_MASTER_CATEGORIES);
   const [skills, setSkills] = useState(INITIAL_MASTER_SKILLS);
 
   // App Level Interactions
   const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const [scheduleInterviewOpen, setScheduleInterviewOpen] = useState(false);
+  const [scheduleInterviewLoading, setScheduleInterviewLoading] = useState(false);
+  const [scheduleInterviewForm, setScheduleInterviewForm] = useState({
+    candidateName: '',
+    jobTitle: '',
+    date: '',
+    timeSlot: '',
+    type: 'Technical Panel',
+    videoLink: '',
+  });
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<any | null>(null);
   
@@ -487,7 +565,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           {!collapsed ? (
             <>
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center font-bold text-white shadow-md">
+                <div className="h-10 w-10 rounded-xl bg-sky-500 flex items-center justify-center font-bold text-white shadow-md">
                   {user.displayName.substring(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -501,7 +579,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               </div>
             </>
           ) : (
-            <div className="h-10 w-10 mx-auto rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center font-bold text-white shadow-md">
+            <div className="h-10 w-10 mx-auto rounded-xl bg-sky-500 flex items-center justify-center font-bold text-white shadow-md">
               {user.displayName.substring(0, 2).toUpperCase()}
             </div>
           )}
@@ -608,31 +686,80 @@ export default function DashboardClient({ user }: DashboardClientProps) {
           </div>
 
           <div className="flex items-center gap-4">
-            {/* Notifications panel */}
+             {/* Notifications panel */}
             <div className="relative">
               <button
-                onClick={() => setNotificationsOpen(!notificationsOpen)}
+                onClick={() => {
+                  const next = !notificationsOpen;
+                  setNotificationsOpen(next);
+                  if (next) fetchNotifications();
+                }}
                 className="relative text-slate-600 hover:text-slate-900 p-2 rounded-xl hover:bg-slate-100 transition-all"
               >
                 <Bell size={18} />
-                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-sky-500" />
+                {notifications.filter(n => !n.read).length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-sky-500 text-white text-[8px] font-black flex items-center justify-center">
+                    {notifications.filter(n => !n.read).length > 9 ? '9+' : notifications.filter(n => !n.read).length}
+                  </span>
+                )}
               </button>
               
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 shadow-2xl rounded-2xl p-4 space-y-3 z-50">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <span className="text-xs font-bold text-slate-800">Notifications</span>
-                    <button onClick={() => setNotificationsOpen(false)} className="text-slate-400 hover:text-slate-600 text-xs">Close</button>
+                <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 shadow-2xl rounded-2xl overflow-hidden z-50">
+                  {/* Header */}
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-800">Notifications</span>
+                      {notifications.filter(n => !n.read).length > 0 && (
+                        <span className="bg-sky-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">
+                          {notifications.filter(n => !n.read).length} new
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {notifications.some(n => !n.read) && (
+                        <button onClick={markAllRead} className="text-[10px] font-bold text-sky-500 hover:text-sky-700">
+                          Mark all read
+                        </button>
+                      )}
+                      <button onClick={() => setNotificationsOpen(false)} className="text-slate-400 hover:text-slate-600 text-xs">✕</button>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <div className="p-2.5 bg-sky-50 border border-sky-100 rounded-xl space-y-1 text-xs">
-                      <p className="font-bold text-sky-950">Application Shortlisted</p>
-                      <p className="text-[10px] text-sky-800 leading-normal">Your application for Senior React Developer has been shortlisted!</p>
-                    </div>
-                    <div className="p-2.5 bg-slate-50 border border-slate-100 rounded-xl space-y-1 text-xs">
-                      <p className="font-bold text-slate-800">New Sourcing Report</p>
-                      <p className="text-[10px] text-slate-500 leading-normal">June hiring charts and cohort stats have been uploaded.</p>
-                    </div>
+
+                  {/* Body */}
+                  <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
+                    {notifLoading ? (
+                      <div className="p-6 text-center text-xs text-slate-400">
+                        <div className="animate-spin inline-block h-4 w-4 border-2 border-sky-400 border-t-transparent rounded-full mb-2" />
+                        <p>Loading notifications...</p>
+                      </div>
+                    ) : notifications.length === 0 ? (
+                      <div className="p-6 text-center text-xs text-slate-400">
+                        <Bell className="mx-auto mb-2 opacity-30" size={20} />
+                        <p>No notifications yet</p>
+                      </div>
+                    ) : (
+                      notifications.map(n => (
+                        <button
+                          key={n.id}
+                          onClick={() => markAsRead(n.id)}
+                          className={`w-full text-left px-4 py-3 space-y-0.5 transition-colors ${
+                            n.read ? 'bg-white hover:bg-slate-50' : 'bg-sky-50/60 hover:bg-sky-50'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className={`text-xs font-bold ${n.read ? 'text-slate-700' : 'text-sky-900'}`}>{n.title}</p>
+                            {!n.read && <span className="h-1.5 w-1.5 rounded-full bg-sky-500 mt-1 shrink-0" />}
+                          </div>
+                          <p className="text-[10px] text-slate-500 leading-relaxed">{n.message}</p>
+                          {n.createdAt && (
+                            <p className="text-[9px] text-slate-400 mt-0.5">
+                              {new Date(n.createdAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+                            </p>
+                          )}
+                        </button>
+                      ))
+                    )}
                   </div>
                 </div>
               )}
@@ -644,7 +771,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 <p className="text-xs font-bold text-slate-900">{user.displayName}</p>
                 <p className="text-[10px] text-slate-400 capitalize">{currentRole}</p>
               </div>
-              <div className="h-9 w-9 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center font-bold text-white shadow-sm border border-slate-100">
+              <div className="h-9 w-9 rounded-full bg-sky-500 flex items-center justify-center font-bold text-white shadow-sm border border-slate-100">
                 {user.displayName.substring(0, 2).toUpperCase()}
               </div>
             </div>
@@ -1436,43 +1563,242 @@ export default function DashboardClient({ user }: DashboardClientProps) {
 
               {/* EMPLOYER: INTERVIEWS */}
               {activeTab === 'interviews' && (
-                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                  <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Scheduled Technical Panel Meetings</h3>
+                <div className="space-y-4">
+                  {/* Header with Schedule Button */}
+                  <div className="flex items-center justify-between">
+                    <div />
+                    <button
+                      onClick={() => setScheduleInterviewOpen(true)}
+                      className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white px-4 py-2.5 text-xs font-extrabold shadow-md shadow-sky-600/20 transition-all"
+                    >
+                      <Plus size={14} /> Schedule Interview
+                    </button>
                   </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
-                      <thead>
-                        <tr className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
-                          <th className="p-4">Candidate</th>
-                          <th className="p-4">Target Job</th>
-                          <th className="p-4">Date/Time Slot</th>
-                          <th className="p-4">Type</th>
-                          <th className="p-4 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {interviews.map(int => (
-                          <tr key={int.id} className="hover:bg-slate-50">
-                            <td className="p-4 font-bold text-slate-900">{int.candidateName}</td>
-                            <td className="p-4 text-slate-500">{int.jobTitle}</td>
-                            <td className="p-4 font-semibold text-indigo-600">{int.date} ({int.timeSlot})</td>
-                            <td className="p-4 text-slate-500">{int.type}</td>
-                            <td className="p-4 text-right">
-                              <button
-                                onClick={() => {
-                                  setInterviews(interviews.filter(i => i.id !== int.id));
-                                  triggerToast('Cancelled meeting invite.', 'error');
-                                }}
-                                className="text-[10px] font-bold text-red-500 hover:text-red-700"
-                              >
-                                Cancel Meeting
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+                      <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Scheduled Technical Panel Meetings</h3>
+                      <span className="text-[10px] font-bold text-slate-400">{interviews.length} session{interviews.length !== 1 ? 's' : ''}</span>
+                    </div>
+                    {interviews.length === 0 ? (
+                      <div className="p-10 text-center text-slate-400 text-xs">
+                        No interviews scheduled yet. Click <strong>+ Schedule Interview</strong> to get started.
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs border-collapse">
+                          <thead>
+                            <tr className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+                              <th className="p-4">Candidate</th>
+                              <th className="p-4">Target Job</th>
+                              <th className="p-4">Date / Time Slot</th>
+                              <th className="p-4">Type</th>
+                              <th className="p-4">Video Link</th>
+                              <th className="p-4 text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {interviews.map(int => (
+                              <tr key={int.id} className="hover:bg-slate-50">
+                                <td className="p-4 font-bold text-slate-900">{int.candidateName}</td>
+                                <td className="p-4 text-slate-500">{int.jobTitle}</td>
+                                <td className="p-4 font-semibold text-indigo-600">{int.date} ({int.timeSlot})</td>
+                                <td className="p-4">
+                                  <span className="bg-sky-50 text-sky-700 rounded-lg px-2 py-0.5 text-[10px] font-bold">{int.type}</span>
+                                </td>
+                                <td className="p-4">
+                                  {int.videoLink ? (
+                                    <a href={int.videoLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sky-600 hover:underline font-bold text-[10px]">
+                                      <ExternalLink size={11} /> Join Call
+                                    </a>
+                                  ) : (
+                                    <span className="text-slate-300 text-[10px]">—</span>
+                                  )}
+                                </td>
+                                <td className="p-4 text-right">
+                                  <button
+                                    onClick={() => {
+                                      setInterviews(interviews.filter(i => i.id !== int.id));
+                                      triggerToast('Cancelled meeting invite.', 'error');
+                                    }}
+                                    className="text-[10px] font-bold text-red-500 hover:text-red-700"
+                                  >
+                                    Cancel Meeting
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* SCHEDULE INTERVIEW MODAL */}
+              {scheduleInterviewOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+                  <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden">
+                    {/* Modal Header */}
+                    <div className="bg-gradient-to-r from-sky-600 to-indigo-600 px-6 py-5 flex items-center justify-between">
+                      <div>
+                        <h2 className="text-sm font-extrabold text-white">Schedule Interview</h2>
+                        <p className="text-[10px] text-sky-100 mt-0.5">Fill in the details below to book a panel session</p>
+                      </div>
+                      <button onClick={() => setScheduleInterviewOpen(false)} className="text-white/70 hover:text-white transition-colors">
+                        <X size={18} />
+                      </button>
+                    </div>
+
+                    {/* Modal Form */}
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setScheduleInterviewLoading(true);
+                        try {
+                          const res = await fetch('/api/interviews', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(scheduleInterviewForm),
+                          });
+                          const json = await res.json();
+                          if (!res.ok) throw new Error(json.error || 'Failed to schedule');
+
+                          // Add to local state immediately
+                          const newInt = {
+                            id: json.id || `int-${Date.now()}`,
+                            appId: '',
+                            candidateName: scheduleInterviewForm.candidateName,
+                            jobTitle: scheduleInterviewForm.jobTitle,
+                            date: scheduleInterviewForm.date,
+                            timeSlot: scheduleInterviewForm.timeSlot,
+                            status: 'Confirmed',
+                            type: scheduleInterviewForm.type,
+                            videoLink: scheduleInterviewForm.videoLink,
+                          };
+                          setInterviews([...interviews, newInt]);
+                          setScheduleInterviewForm({ candidateName: '', jobTitle: '', date: '', timeSlot: '', type: 'Technical Panel', videoLink: '' });
+                          setScheduleInterviewOpen(false);
+                          triggerToast('Interview scheduled successfully!');
+                        } catch (err: any) {
+                          triggerToast(err.message || 'Failed to schedule interview', 'error');
+                        } finally {
+                          setScheduleInterviewLoading(false);
+                        }
+                      }}
+                      className="p-6 space-y-4"
+                    >
+                      {/* Row 1 */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider">Candidate Name <span className="text-red-500">*</span></label>
+                          <div className="relative">
+                            <User className="absolute left-3 top-2.5 text-slate-400" size={13} />
+                            <input
+                              type="text"
+                              required
+                              placeholder="e.g. John Doe"
+                              value={scheduleInterviewForm.candidateName}
+                              onChange={e => setScheduleInterviewForm({ ...scheduleInterviewForm, candidateName: e.target.value })}
+                              className="w-full rounded-xl border border-slate-200 pl-8 pr-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none placeholder-slate-300"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider">Target Job Title <span className="text-red-500">*</span></label>
+                          <div className="relative">
+                            <Briefcase className="absolute left-3 top-2.5 text-slate-400" size={13} />
+                            <input
+                              type="text"
+                              required
+                              placeholder="e.g. Senior React Developer"
+                              value={scheduleInterviewForm.jobTitle}
+                              onChange={e => setScheduleInterviewForm({ ...scheduleInterviewForm, jobTitle: e.target.value })}
+                              className="w-full rounded-xl border border-slate-200 pl-8 pr-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none placeholder-slate-300"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Row 2 */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider">Interview Date <span className="text-red-500">*</span></label>
+                          <div className="relative">
+                            <Calendar className="absolute left-3 top-2.5 text-slate-400" size={13} />
+                            <input
+                              type="date"
+                              required
+                              value={scheduleInterviewForm.date}
+                              onChange={e => setScheduleInterviewForm({ ...scheduleInterviewForm, date: e.target.value })}
+                              className="w-full rounded-xl border border-slate-200 pl-8 pr-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider">Time Slot <span className="text-red-500">*</span></label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g. 10:00 AM - 11:00 AM"
+                            value={scheduleInterviewForm.timeSlot}
+                            onChange={e => setScheduleInterviewForm({ ...scheduleInterviewForm, timeSlot: e.target.value })}
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none placeholder-slate-300"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Row 3 */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider">Interview Type <span className="text-red-500">*</span></label>
+                          <select
+                            required
+                            value={scheduleInterviewForm.type}
+                            onChange={e => setScheduleInterviewForm({ ...scheduleInterviewForm, type: e.target.value })}
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white"
+                          >
+                            <option value="Technical Panel">Technical Panel</option>
+                            <option value="HR Screening">HR Screening</option>
+                            <option value="Technical Interview">Technical Interview</option>
+                            <option value="Culture Fit">Culture Fit</option>
+                            <option value="Final Round">Final Round</option>
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider">Video Call Link</label>
+                          <div className="relative">
+                            <ExternalLink className="absolute left-3 top-2.5 text-slate-400" size={13} />
+                            <input
+                              type="url"
+                              placeholder="https://meet.google.com/..."
+                              value={scheduleInterviewForm.videoLink}
+                              onChange={e => setScheduleInterviewForm({ ...scheduleInterviewForm, videoLink: e.target.value })}
+                              className="w-full rounded-xl border border-slate-200 pl-8 pr-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none placeholder-slate-300"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Footer Actions */}
+                      <div className="flex gap-3 pt-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => setScheduleInterviewOpen(false)}
+                          className="flex-1 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={scheduleInterviewLoading}
+                          className="flex-1 rounded-xl bg-sky-600 hover:bg-sky-500 text-white py-2.5 text-xs font-extrabold shadow-sm transition-colors disabled:opacity-60"
+                        >
+                          {scheduleInterviewLoading ? 'Scheduling...' : 'Confirm Interview'}
+                        </button>
+                      </div>
+                    </form>
                   </div>
                 </div>
               )}
@@ -1736,7 +2062,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                   <div className="p-4 border-b border-slate-100 flex items-center justify-between">
                     <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Employers Roster</h3>
-                    <span className="rounded bg-sky-100 text-sky-800 px-2 py-0.5 text-[10px] font-bold">2 Vetted Recruiters</span>
+                    <span className="rounded bg-sky-100 text-sky-800 px-2 py-0.5 text-[10px] font-bold">{employersList.length} Vetted Recruiters</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
@@ -1752,70 +2078,58 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        <tr className="hover:bg-slate-50">
-                          <td className="p-4 font-bold text-slate-900">Sarah Jenkins</td>
-                          <td className="p-4 text-sky-600 font-semibold">TechCorp Solutions</td>
-                          <td className="p-4 text-slate-500">sarah@techcorp.solutions</td>
-                          <td className="p-4 text-slate-500">Director of Talent</td>
-                          <td className="p-4 text-slate-400">2026-06-01</td>
-                          <td className="p-4">
-                            <span className="bg-emerald-100 text-emerald-800 rounded px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
-                              Active
-                            </span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <button
-                              onClick={() => {
-                                setSelectedItem({
-                                  name: 'Sarah Jenkins',
-                                  company: 'TechCorp Solutions',
-                                  email: 'sarah@techcorp.solutions',
-                                  designation: 'Director of Talent',
-                                  joinedDate: '2026-06-01',
-                                  status: 'Active',
-                                  __type: 'employer'
-                                });
-                                setActiveModal('viewdetails');
-                              }}
-                              className="text-slate-400 hover:text-sky-600 transition-colors inline-flex items-center align-middle"
-                              title="View Details"
-                            >
-                              <Eye size={16} />
-                            </button>
-                          </td>
-                        </tr>
-                        <tr className="hover:bg-slate-50">
-                          <td className="p-4 font-bold text-slate-900">Michael Chang</td>
-                          <td className="p-4 text-sky-600 font-semibold">InnovateLabs</td>
-                          <td className="p-4 text-slate-500">m.chang@innovatelabs.local</td>
-                          <td className="p-4 text-slate-500">Engineering Recruiter</td>
-                          <td className="p-4 text-slate-400">2026-06-15</td>
-                          <td className="p-4">
-                            <span className="bg-emerald-100 text-emerald-800 rounded px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
-                              Active
-                            </span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <button
-                              onClick={() => {
-                                setSelectedItem({
-                                  name: 'Michael Chang',
-                                  company: 'InnovateLabs',
-                                  email: 'm.chang@innovatelabs.local',
-                                  designation: 'Engineering Recruiter',
-                                  joinedDate: '2026-06-15',
-                                  status: 'Active',
-                                  __type: 'employer'
-                                });
-                                setActiveModal('viewdetails');
-                              }}
-                              className="text-slate-400 hover:text-sky-600 transition-colors inline-flex items-center align-middle"
-                              title="View Details"
-                            >
-                              <Eye size={16} />
-                            </button>
-                          </td>
-                        </tr>
+                        {employersList.length === 0 ? (
+                          <tr>
+                            <td colSpan={7} className="p-8 text-center text-slate-400 font-medium">No vetted recruiters found.</td>
+                          </tr>
+                        ) : (
+                          employersList.map(emp => (
+                            <tr key={emp.id} className="hover:bg-slate-50">
+                              <td className="p-4 font-bold text-slate-900">{emp.name}</td>
+                              <td className="p-4 text-sky-600 font-semibold">{emp.company}</td>
+                              <td className="p-4 text-slate-500">{emp.email}</td>
+                              <td className="p-4 text-slate-500">{emp.designation}</td>
+                              <td className="p-4 text-slate-400">{emp.joinedDate}</td>
+                              <td className="p-4">
+                                <span className="bg-emerald-100 text-emerald-800 rounded px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                                  {emp.status}
+                                </span>
+                              </td>
+                              <td className="p-4 text-right space-x-2">
+                                <button
+                                  onClick={() => {
+                                    setSelectedItem({
+                                      name: emp.name,
+                                      company: emp.company,
+                                      email: emp.email,
+                                      designation: emp.designation,
+                                      joinedDate: emp.joinedDate,
+                                      status: emp.status,
+                                      __type: 'employer'
+                                    });
+                                    setActiveModal('viewdetails');
+                                  }}
+                                  className="text-slate-400 hover:text-sky-600 transition-colors inline-flex items-center align-middle"
+                                  title="View Details"
+                                >
+                                  <Eye size={16} />
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    if (confirm(`Are you sure you want to delete recruiter ${emp.name}?`)) {
+                                      setEmployersList(prev => prev.filter(item => item.id !== emp.id));
+                                      triggerToast(`Successfully deleted recruiter ${emp.name}`, 'success');
+                                    }
+                                  }}
+                                  className="text-slate-400 hover:text-red-600 transition-colors inline-flex items-center align-middle"
+                                  title="Delete Recruiter"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -1827,7 +2141,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                   <div className="p-4 border-b border-slate-100 flex items-center justify-between">
                     <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Candidates Directory</h3>
-                    <span className="rounded bg-sky-100 text-sky-800 px-2 py-0.5 text-[10px] font-bold">2 Candidates</span>
+                    <span className="rounded bg-sky-100 text-sky-800 px-2 py-0.5 text-[10px] font-bold">{candidatesList.length} Candidates</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
@@ -1842,66 +2156,56 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        <tr className="hover:bg-slate-50">
-                          <td className="p-4 font-bold text-slate-900">John Doe</td>
-                          <td className="p-4 text-sky-600 font-semibold">candidate@jobportal.local</td>
-                          <td className="p-4 text-slate-500">987-654-3210</td>
-                          <td className="p-4 text-slate-500">React, Next.js, TypeScript, TailwindCSS</td>
-                          <td className="p-4">
-                            <span className="bg-emerald-100 text-emerald-800 rounded px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
-                              Active
-                            </span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <button
-                              onClick={() => {
-                                setSelectedItem({
-                                  name: 'John Doe',
-                                  email: 'candidate@jobportal.local',
-                                  phone: '987-654-3210',
-                                  skills: 'React, Next.js, TypeScript, TailwindCSS',
-                                  status: 'Active',
-                                  __type: 'candidate'
-                                });
-                                setActiveModal('viewdetails');
-                              }}
-                              className="text-slate-400 hover:text-sky-600 transition-colors inline-flex items-center align-middle"
-                              title="View Details"
-                            >
-                              <Eye size={16} />
-                            </button>
-                          </td>
-                        </tr>
-                        <tr className="hover:bg-slate-50">
-                          <td className="p-4 font-bold text-slate-900">Jane Smith</td>
-                          <td className="p-4 text-sky-600 font-semibold">janesmith@gmail.com</td>
-                          <td className="p-4 text-slate-500">901-234-5678</td>
-                          <td className="p-4 text-slate-500">Python, Django, AWS, PostgreSQL</td>
-                          <td className="p-4">
-                            <span className="bg-emerald-100 text-emerald-800 rounded px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
-                              Active
-                            </span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <button
-                              onClick={() => {
-                                setSelectedItem({
-                                  name: 'Jane Smith',
-                                  email: 'janesmith@gmail.com',
-                                  phone: '901-234-5678',
-                                  skills: 'Python, Django, AWS, PostgreSQL',
-                                  status: 'Active',
-                                  __type: 'candidate'
-                                });
-                                setActiveModal('viewdetails');
-                              }}
-                              className="text-slate-400 hover:text-sky-600 transition-colors inline-flex items-center align-middle"
-                              title="View Details"
-                            >
-                              <Eye size={16} />
-                            </button>
-                          </td>
-                        </tr>
+                        {candidatesList.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="p-8 text-center text-slate-400 font-medium">No candidates registered.</td>
+                          </tr>
+                        ) : (
+                          candidatesList.map(cand => (
+                            <tr key={cand.id} className="hover:bg-slate-50">
+                              <td className="p-4 font-bold text-slate-900">{cand.name}</td>
+                              <td className="p-4 text-sky-600 font-semibold">{cand.email}</td>
+                              <td className="p-4 text-slate-500">{cand.phone}</td>
+                              <td className="p-4 text-slate-500">{cand.skills}</td>
+                              <td className="p-4">
+                                <span className="bg-emerald-100 text-emerald-800 rounded px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                                  {cand.status}
+                                </span>
+                              </td>
+                              <td className="p-4 text-right space-x-2">
+                                <button
+                                  onClick={() => {
+                                    setSelectedItem({
+                                      name: cand.name,
+                                      email: cand.email,
+                                      phone: cand.phone,
+                                      skills: cand.skills,
+                                      status: cand.status,
+                                      __type: 'candidate'
+                                    });
+                                    setActiveModal('viewdetails');
+                                  }}
+                                  className="text-slate-400 hover:text-sky-600 transition-colors inline-flex items-center align-middle"
+                                  title="View Details"
+                                >
+                                  <Eye size={16} />
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    if (confirm(`Are you sure you want to delete candidate ${cand.name}?`)) {
+                                      setCandidatesList(prev => prev.filter(item => item.id !== cand.id));
+                                      triggerToast(`Successfully deleted candidate ${cand.name}`, 'success');
+                                    }
+                                  }}
+                                  className="text-slate-400 hover:text-red-600 transition-colors inline-flex items-center align-middle"
+                                  title="Delete Candidate"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -1961,12 +2265,15 @@ export default function DashboardClient({ user }: DashboardClientProps) {
                               )}
                               <button
                                 onClick={() => {
-                                  setJobs(jobs.filter(j => j.id !== job.id));
-                                  triggerToast('Removed job posting', 'error');
+                                  if (confirm(`Are you sure you want to delete job posting "${job.title}"?`)) {
+                                    setJobs(jobs.filter(j => j.id !== job.id));
+                                    triggerToast('Removed job posting', 'error');
+                                  }
                                 }}
-                                className="text-[10px] font-bold text-red-500 hover:text-red-700 align-middle"
+                                className="text-slate-400 hover:text-red-600 transition-colors inline-flex items-center align-middle"
+                                title="Delete Posting"
                               >
-                                Delete Posting
+                                <Trash2 size={16} />
                               </button>
                             </td>
                           </tr>

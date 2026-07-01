@@ -103,12 +103,12 @@ export default function RegisterPage() {
         {/* Background Image with Blur */}
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: 'url(/login_office_workspace.png)' }} />
         <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-[2px]" />
-
+ 
         <div className="relative z-10">
           <JobPortalLogo size="lg" variant="light" />
         </div>
-
-        <div className="relative z-10 max-w-md bg-slate-950/50 backdrop-blur-md rounded-[24px] p-8 border border-white/10 shadow-2xl space-y-4">
+ 
+        <div className="relative z-10 max-w-md bg-slate-950/40 backdrop-blur-lg rounded-[24px] p-8 border border-white/10 shadow-2xl space-y-4">
           <h2 className="text-3xl font-black leading-tight tracking-tight">
             Create your account <br />
             and configure your <br />
@@ -118,7 +118,7 @@ export default function RegisterPage() {
             Begin matching with companies or publishing jobs today. Gain access to custom dashboards, pipeline kanbans, calendar slots, and analytics charts.
           </p>
         </div>
-
+ 
         <div className="relative z-10 flex items-center gap-2.5 text-xs text-slate-300 font-bold bg-slate-950/60 py-2.5 px-4 rounded-xl border border-white/10 w-fit">
           <ShieldCheck className="text-sky-500" size={16} /> Secure cookie-based registration check
         </div>
@@ -132,7 +132,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Register</h2>
+            <h2 className="text-3xl font-extrabold text-slate-950 tracking-tight">Register</h2>
             <p className="mt-1.5 text-xs font-bold text-slate-500">
               Create your candidate profile or employer account to start sourcing.
             </p>

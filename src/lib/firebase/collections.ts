@@ -19,6 +19,50 @@ export function appCollection(db: Firestore, name: string) {
   return appTableDoc(db, name).collection(RECORDS_COLLECTION);
 }
 
+export async function ensureSeedData(db: Firestore) {
+  const usersCollection = appCollection(db, 'users');
+  
+  const checkAdmin = await usersCollection.where('email', '==', 'admin@jobportal.local').get();
+  if (checkAdmin.empty) {
+    await usersCollection.add({
+      displayName: 'Admin Manager',
+      email: 'admin@jobportal.local',
+      role: 'admin',
+      phone: '9876543210',
+      password: 'password123',
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  }
+
+  const checkRecruiter = await usersCollection.where('email', '==', 'recruiter@techcorp.local').get();
+  if (checkRecruiter.empty) {
+    await usersCollection.add({
+      displayName: 'Sarah Jenkins',
+      email: 'recruiter@techcorp.local',
+      role: 'employer',
+      phone: '9988776655',
+      password: 'password123',
+      companyName: 'TechCorp Solutions',
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  }
+
+  const checkCandidate = await usersCollection.where('email', '==', 'candidate@jobportal.local').get();
+  if (checkCandidate.empty) {
+    await usersCollection.add({
+      displayName: 'John Doe',
+      email: 'candidate@jobportal.local',
+      role: 'candidate',
+      phone: '9136524899',
+      password: 'password123',
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  }
+}
+
 export async function ensureAppTables(db: Firestore) {
   const batch = db.batch();
   batch.set(
@@ -46,4 +90,6 @@ export async function ensureAppTables(db: Firestore) {
   }
 
   await batch.commit();
+  await ensureSeedData(db);
 }
+

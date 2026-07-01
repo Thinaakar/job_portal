@@ -197,15 +197,15 @@ export default function LandingPage() {
 
             {/* Right Column: Copy & Search Form */}
             <div className="lg:col-span-6 space-y-7 text-center lg:text-left order-1 lg:order-2">
-              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 px-4 py-1.5 text-[10px] font-black text-sky-600 tracking-wider uppercase">
+              <div className="inline-flex items-center gap-2 rounded-full bg-sky-500/10 border border-sky-500/20 px-4 py-1.5 text-[10px] font-black text-sky-600 tracking-wider uppercase shadow-sm">
+                <span className="flex h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
                 EXPLORE OVER 1.3 MILLION JOB VACANCIES WAITING FOR YOU!
               </div>
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.12]">
-                <span className="text-sky-500">Find the Job</span> You've <br />
-                Been Dreaming Of!
+              <h1 className="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl leading-[1.12]">
+                Land Your <span className="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 bg-clip-text text-transparent">Dream Job.</span>
               </h1>
               <p className="text-base text-slate-500 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
-                Browse our job listings to find opportunities just for you. Start your journey today and make your dream job a reality!
+                The intelligence-driven career platform connecting world-class professionals with high-growth companies. Sourced, matched, and hired in one unified workspace.
               </p>
 
               {/* Search Widget */}
@@ -277,95 +277,90 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Quick Demo Gateways Section */}
-      <section id="demo-section" className="py-20 bg-white border-y border-slate-200/80">
+      {/* Platform Features Section */}
+      <section id="features-section" className="py-20 bg-white border-y border-slate-200/80">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
-              One-Click Role-Based Quick Demo Gateways
+            <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3.5 py-1.5 text-[9px] font-black text-sky-600 tracking-wider uppercase">
+              How WorkHunt Elevates Recruitment
+            </div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              One Unified Workspace. Two Powerful Modules.
             </h2>
-            <p className="text-slate-500 text-sm font-medium">
-              Explore the entire app. Choose a dashboard gateway to inspect role-specific UI layouts, tables, calendars, settings, and charts.
+            <p className="text-slate-500 text-sm font-medium leading-relaxed">
+              Explore how WorkHunt orchestrates seamless coordination between eager job candidates and enterprise employers.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {/* Candidate Box */}
-            <div className="relative rounded-2xl border border-slate-200 p-6 bg-slate-50/50 hover:bg-slate-50 transition-all flex flex-col justify-between group shadow-sm hover:shadow-md">
+          <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 max-w-5xl mx-auto">
+            {/* Candidate Module Card */}
+            <div className="relative rounded-3xl border border-slate-200 p-8 bg-gradient-to-b from-slate-50/50 to-white hover:from-white hover:to-white transition-all flex flex-col justify-between group shadow-sm hover:shadow-xl hover:-translate-y-1 duration-300">
               <div>
-                <div className="h-10 w-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
-                  <Users size={20} />
+                <div className="h-12 w-12 rounded-2xl bg-sky-500/10 text-sky-600 flex items-center justify-center shadow-inner">
+                  <Users size={24} />
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-sky-500 transition-colors">
-                  Candidate Workspace
+                <h3 className="mt-6 text-xl font-extrabold text-slate-900 group-hover:text-sky-500 transition-colors">
+                  1. Candidate Workspace
                 </h3>
-                <p className="mt-2 text-xs text-slate-500 leading-relaxed font-semibold">
-                  Interactive job feed search, status pipelines, interviews scheduler, resume builder fields, and profile preferences UI.
+                <p className="mt-3 text-xs text-slate-500 leading-relaxed font-semibold">
+                  Empowering professionals with interactive job feeds, smart search filters, visual application pipeline trackers, slated interview calendars, and dynamic resume profile builders.
                 </p>
-                <div className="mt-4 space-y-1 bg-white p-3 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-600">
-                  <div><span className="font-semibold text-slate-700">Role:</span> Candidate</div>
-                  <div><span className="font-semibold text-slate-700">Mock User:</span> John Doe</div>
-                </div>
+                <ul className="mt-6 space-y-2.5 text-[11px] font-bold text-slate-600">
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                    Interactive job discovery lists
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                    Visual Application status pipeline
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                    Resume builder & preferences configuration
+                  </li>
+                </ul>
               </div>
-              <button
-                suppressHydrationWarning
-                onClick={() => handleQuickDemo('candidate')}
-                className="mt-6 inline-flex items-center justify-center w-full rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-sky-600 transition-colors gap-2"
+              <Link
+                href="/login"
+                className="mt-8 inline-flex items-center justify-center w-full rounded-xl bg-sky-500 hover:bg-sky-600 px-4 py-3 text-xs font-bold text-white shadow-md shadow-sky-500/10 transition-colors gap-2"
               >
-                Enter Candidate Portal <ArrowRight size={14} />
-              </button>
+                Get Started as Candidate <ArrowRight size={14} />
+              </Link>
             </div>
 
-            {/* Employer Box */}
-            <div className="relative rounded-2xl border border-slate-200 p-6 bg-slate-50/50 hover:bg-slate-50 transition-all flex flex-col justify-between group shadow-sm hover:shadow-md">
+            {/* Employer Module Card */}
+            <div className="relative rounded-3xl border border-slate-200 p-8 bg-gradient-to-b from-slate-50/50 to-white hover:from-white hover:to-white transition-all flex flex-col justify-between group shadow-sm hover:shadow-xl hover:-translate-y-1 duration-300">
               <div>
-                <div className="h-10 w-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
-                  <Building size={20} />
+                <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shadow-inner">
+                  <Building size={24} />
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                  Employer Dashboard
+                <h3 className="mt-6 text-xl font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                  2. Employer Dashboard
                 </h3>
-                <p className="mt-2 text-xs text-slate-500 leading-relaxed font-semibold">
-                  Manage active listings, candidates pipelines Kanban board, invite tool for interviews, reports, and company editor fields.
+                <p className="mt-3 text-xs text-slate-500 leading-relaxed font-semibold">
+                  Built to scale high-performing teams. Oversee active jobs listings, schedule panels using the integrated interview slotter, and visualize pipeline metrics in the analytics suite.
                 </p>
-                <div className="mt-4 space-y-1 bg-white p-3 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-600">
-                  <div><span className="font-semibold text-slate-700">Role:</span> Employer</div>
-                  <div><span className="font-semibold text-slate-700">Company:</span> TechCorp Solutions</div>
-                </div>
+                <ul className="mt-6 space-y-2.5 text-[11px] font-bold text-slate-600">
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+                    Advanced recruitment pipeline boards
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+                    Seamless schedule & virtual call integration
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+                    Detailed cohort performance analytics reports
+                  </li>
+                </ul>
               </div>
-              <button
-                suppressHydrationWarning
-                onClick={() => handleQuickDemo('employer')}
-                className="mt-6 inline-flex items-center justify-center w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-500 transition-colors gap-2"
+              <Link
+                href="/login"
+                className="mt-8 inline-flex items-center justify-center w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-3 text-xs font-bold text-white shadow-md shadow-indigo-600/10 transition-colors gap-2"
               >
-                Enter Employer Portal <ArrowRight size={14} />
-              </button>
-            </div>
-
-            {/* Admin Box */}
-            <div className="relative rounded-2xl border border-slate-200 p-6 bg-slate-50/50 hover:bg-slate-50 transition-all flex flex-col justify-between group shadow-sm hover:shadow-md">
-              <div>
-                <div className="h-10 w-10 rounded-xl bg-slate-900 text-slate-200 flex items-center justify-center">
-                  <UserCheck size={20} />
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-slate-950 transition-colors">
-                  System Admin Center
-                </h3>
-                <p className="mt-2 text-xs text-slate-500 leading-relaxed font-semibold">
-                  Global metrics graphs, companies verification system, jobs moderation list, master data tags, and roles & permissions matrix config.
-                </p>
-                <div className="mt-4 space-y-1 bg-white p-3 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-600">
-                  <div><span className="font-semibold text-slate-700">Role:</span> Super Admin</div>
-                  <div><span className="font-semibold text-slate-700">Access:</span> Global Moderation</div>
-                </div>
-              </div>
-              <button
-                suppressHydrationWarning
-                onClick={() => handleQuickDemo('admin')}
-                className="mt-6 inline-flex items-center justify-center w-full rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-slate-800 transition-colors gap-2"
-              >
-                Enter Admin Portal <ArrowRight size={14} />
-              </button>
+                Join as Employer Partner <ArrowRight size={14} />
+              </Link>
             </div>
           </div>
         </div>

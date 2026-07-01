@@ -67,7 +67,7 @@ export default function LoginPage() {
         {/* Background Image with Blur */}
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: 'url(/login_office_workspace.png)' }} />
         <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-[2px]" />
-
+ 
         <div className="relative z-10">
           <JobPortalLogo size="lg" variant="light" />
         </div>
@@ -81,7 +81,7 @@ export default function LoginPage() {
               Unlock access to verified candidates, direct company portals, automated screening workflows, and robust analytical metrics.
             </p>
           </div>
-
+ 
           {/* Stats Grid */}
           <div className="grid grid-cols-3 gap-4 py-4 border-y border-white/10">
             <div>
@@ -97,7 +97,7 @@ export default function LoginPage() {
               <div className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Success Rate</div>
             </div>
           </div>
-
+ 
           {/* Bullet highlights */}
           <ul className="space-y-2.5 text-xs text-slate-300 font-semibold">
             <li className="flex items-center gap-2">
@@ -127,7 +127,7 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Sign In</h2>
+            <h2 className="text-3xl font-extrabold text-slate-950 tracking-tight">Sign In</h2>
             <p className="mt-2 text-xs font-bold text-slate-500">
               Access your workspace portal dashboard or use a gateway below.
             </p>

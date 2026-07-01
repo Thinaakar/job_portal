@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <div className="space-y-6">
             <div className="text-center space-y-1.5">
-              <h2 className="text-2xl font-extrabold text-slate-900">Reset Password</h2>
+              <h2 className="text-2xl font-extrabold text-slate-950">Reset Password</h2>
               <p className="text-xs text-slate-500">
                 Enter your email address and we will mail you a link to reset it.
               </p>
